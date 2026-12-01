@@ -4,10 +4,10 @@ Assignment for CMPE 255 (Data Mining), SJSU, Fall 2026.
 
 | Part | What | Status |
 |---|---|---|
-| **Part 1** | Manual + automated EDA, data cleaning and preparation, clustering, anomaly removal, imputation, feature engineering and selection, and AutoML (AutoViML) on a **tabular** and a **time-series** Kaggle dataset | ✅ notebooks executed |
-| **Part 2** | EDA done by an **AI data-analysis agent** instead of by hand | 🧩 scaffolded; needs an LLM API key to run |
+| **Part 1** | Manual + automated EDA, data cleaning and preparation, clustering, anomaly removal, imputation, feature engineering and selection, and AutoML (AutoViML) on a **tabular** and a **time-series** Kaggle dataset | Notebooks executed |
+| **Part 2** | EDA done by an **AI data-analysis agent** instead of by hand | Notebook executed with `gpt-4o-mini` (13 agent calls, $0.014) |
 
-## 🎥 Video walkthroughs
+## Video walkthroughs
 
 | Video | Link |
 |---|---|
@@ -128,6 +128,21 @@ _TODO (you): describe how a coding agent was used to build these notebooks and w
 | **Notebook** | [`student_agentic_eda.ipynb`](part2/student_agentic_eda.ipynb) · [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/anita-agasaveeran/CMPE255_Exploratory_Data_Analysis/blob/main/part2/student_agentic_eda.ipynb) |
 
 **Agent workflow:** EDA Tools Agent (overview, statistics, missingness, Sweetviz) → Data Cleaning Agent (writes and runs a cleaning function) → EDA Tools Agent on the cleaned data (correlation funnel for at-risk students) → Data Visualization Agent → Pandas Data Analyst (multi-agent wrangling + charts) → Feature Engineering Agent. The notebook then **independently re-checks the agents' claims with plain pandas**, shows a run log of every prompt with its runtime and token cost, and compares agentic EDA with the manual EDA from Part 1.
+
+**What the run showed.** All numbers were checked independently with pandas in the notebook's section 7.
+
+* **The agents were right whenever they quoted a tool's output directly:** missing-value percentages, group means and the tables the wrangling agent produced.
+* **They were wrong in ways that would be easy to miss:**
+  * The statistics summary invented most of the numeric ranges (for example, it gave final grades as 45.8 to 94.8; the real range is 2.8 to 100).
+  * One chart was silently replaced by an unrelated fallback chart while the run was logged as successful.
+  * A grouped bar chart hid half of its bars.
+  * A correlation chart dropped the sign and included a target-derived column.
+* **No agent noticed leakage on its own.** The correlation funnel ranked the target's own derived columns as the top "drivers" of being at risk.
+
+On the data itself:
+
+* Final grades rise steadily with family income (62.1 for Low to 76.4 for High), and previous-year grade is the strongest predictor (r = 0.51).
+* `at_risk_flag` is exactly `final_grade_pct < 40` (219 students). These students barely differ from the rest on any recorded attribute, which suggests their very low grades come from something the dataset doesn't capture, or from data problems.
 
 **Running it:** an LLM is required. The default is OpenAI `gpt-4o-mini` (the library's default): add `OPENAI_API_KEY` as a Colab secret, or export it locally. A free local model via Ollama also works. Without a key, the notebook still runs its non-agent parts. Install into a **separate environment** from Part 1 with `pip install -r part2/requirements.txt`.
 
