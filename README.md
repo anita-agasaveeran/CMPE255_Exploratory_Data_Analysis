@@ -70,9 +70,18 @@ These numbers are deliberately lower than a naive setup. On the training period,
 | AutoViML Random Forest | $28,870 | 4.35% |
 | **AutoViML CatBoost** | **$28,684** | **4.32%** |
 
-**Walk-forward check.** Each year from 2013 to 2019 (331 weeks), the models are retrained on all earlier weeks and forecast that year. Only **AutoViML Random Forest** beats MA-13 significantly: its MAE is $1,547 lower (95% CI $535–$2,762, Holm-adjusted p = 0.021). The CatBoost gain ($985) is not significant after correction, Linear ties with MA-13, and XGBoost is significantly *worse*.
+**Walk-forward check.** Each year from 2013 to 2019 (331 weeks), the models are retrained on all earlier weeks and forecast that year. Only **AutoViML Random Forest** beats MA-13 significantly: its MAE is $1,541 lower (95% CI $720–$2,569, Holm-adjusted p = 0.002), and it wins in all 7 years. The CatBoost gain ($1,359) is not significant after correction (p = 0.053). Linear ties with MA-13, and XGBoost is significantly *worse*.
 
-_TODO (you): add your interpretation._
+**Interpretation.**
+
+* **Hotel cancellations.** The honest model reaches ROC AUC 0.78 on later bookings. It is trained chronologically, on deduplicated data, without columns that are only known after arrival.
+  * That is well below the 0.9+ often quoted for this dataset. Those scores come from random splits, duplicate rows and leaky features, and the sensitivity checks reproduce them (0.955).
+  * AutoViML's best models beat logistic regression only modestly (+0.025 balanced accuracy), mainly by catching more cancellations.
+  * Their top features match the EDA: lead time, booking channel, previous cancellations and special requests.
+* **House prices.** Weekly median prices are mostly noise around a slow trend.
+  * "Same as last week" is the worst forecast.
+  * A 13-week average is hard to beat.
+  * AutoViML's tree ensembles improve on it by about 5%. Across 2013–2019 that gain is statistically significant only for Random Forest.
 
 ### Running the notebooks
 
@@ -114,7 +123,19 @@ guidelines/                               # assignment instructions
 
 ### Use of AI tools
 
-_TODO (you): describe how a coding agent was used to build these notebooks and what you reviewed, changed and wrote yourself (the assignment requires this to be explained clearly)._
+I used a coding agent (Claude Code) throughout this assignment:
+
+* **Building the notebooks.** It scaffolded all three notebooks, worked out the library version pins that AutoViML 0.2.2 needs, and executed the Part 1 notebooks to check that every cell runs and every plot renders.
+* **Fixing the first designs.** Reviewing the first results showed several methodological problems, which were then fixed:
+  * a random train/test split
+  * duplicate rows and leaky features in the hotel data
+  * a postcode-blind anomaly rule
+  * a non-causal imputation
+  * an unstable feature-selection step
+* **Debugging Part 2.** It found and patched three bugs in `ai-data-science-team`. I ran Part 2 on Colab with my own OpenAI key.
+* **Drafting the writing.** It drafted the observations, conclusions and reflections from the executed outputs, re-checking every number against the data with pandas. I reviewed and edited them.
+
+Each notebook has a "How this notebook was built" note with the details.
 
 ---
 
