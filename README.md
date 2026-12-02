@@ -11,9 +11,9 @@ Assignment for CMPE 255 (Data Mining), SJSU, Fall 2026.
 
 | Video | Link |
 |---|---|
-| Part 1 (i), tabular (Hotel Bookings): code walkthrough + user journey | _TODO: add YouTube link_ |
-| Part 1 (ii), time series (Property Sales): code walkthrough + user journey | _TODO: add YouTube link_ |
-| Part 2, agentic EDA | _TODO: add YouTube link_ |
+| Part 1 (i), tabular (Hotel Bookings): code walkthrough + user journey | [Watch on Loom](https://www.loom.com/share/03293671497b456a9c906cd33a539087) |
+| Part 1 (ii), time series (Property Sales): code walkthrough + user journey | [Watch on Loom](https://www.loom.com/share/b2c481b84c4f493593d3893635ef5b97) |
+| Part 2, agentic EDA | [Watch on Loom](https://www.loom.com/share/66f64d7587734102859ee8be1a89187a) |
 
 ---
 
